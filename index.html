@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mercado Libre - Pago al Recibir</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Proxima Nova', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: #2D3277;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 480px;
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            background-color: #FFE600;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header i {
+            font-size: 24px;
+            color: #2D3277;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            color: #2D3277;
+            font-weight: 600;
+        }
+
+        .screen {
+            display: none;
+            padding: 24px 20px;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .product-card {
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 150px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .product-image i {
+            font-size: 60px;
+            color: white;
+        }
+
+        .product-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .price-row.total {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2D3277;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #ddd;
+        }
+
+        .payment-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .payment-option {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .payment-option:hover {
+            border-color: #FFE600;
+            background: #fffef0;
+        }
+
+        .payment-option.primary {
+            border-color: #FFE600;
+            background: #fffef0;
+        }
+
+        .payment-option-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .payment-option-header i {
+            font-size: 24px;
+            color: #2D3277;
+        }
+
+        .payment-option-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .payment-option-subtitle {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .payment-option.primary .payment-option-subtitle {
+            color: #2D3277;
+            font-weight: 500;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn-primary {
+            background-color: #FFE600;
+            color: #2D3277;
+        }
+
+        .btn-primary:hover {
+            background-color: #ffd700;
+        }
+
+        .btn-secondary {
+            background-color: #2D3277;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #1a1f5c;
+        }
+
+        .confirmation-message {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .confirmation-message i {
+            color: #4caf50;
+            margin-right: 8px;
+        }
+
+        .confirmation-message p {
+            font-size: 14px;
+            color: #2e7d32;
+        }
+
+        .instructions {
+            margin: 20px 0;
+        }
+
+        .instruction-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding: 12px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            background: #FFE600;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #2D3277;
+            flex-shrink: 0;
+        }
+
+        .step-content h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .step-content p {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .security-badge {
+            background: #e3f2fd;
+            border: 2px solid #2196f3;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .security-badge i {
+            font-size: 32px;
+            color: #2196f3;
+            margin-bottom: 8px;
+        }
+
+        .security-badge p {
+            font-size: 14px;
+            color: #1976d2;
+            font-weight: 500;
+        }
+
+        .success-message {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .success-message i {
+            font-size: 64px;
+            color: #4caf50;
+            margin-bottom: 16px;
+        }
+
+        .success-message h2 {
+            font-size: 22px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .success-message p {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 0;
+            }
+
+            .container {
+                border-radius: 0;
+                min-height: 100vh;
+            }
+
+            .screen {
+                padding: 20px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <i class="fas fa-handshake"></i>
+            <h1>Mercado Libre</h1>
+        </div>
+
+        <!-- Pantalla 1: Checkout -->
+        <div class="screen active" id="screen1">
+            <div class="product-card">
+                <div class="product-image">
+                    <i class="fas fa-headphones"></i>
+                </div>
+                <div class="product-name">Audífonos inalámbricos</div>
+                <div class="price-row">
+                    <span>Precio del producto</span>
+                    <span>$50.00</span>
+                </div>
+                <div class="price-row">
+                    <span>Envío</span>
+                    <span>$5.00</span>
+                </div>
+                <div class="price-row total">
+                    <span>Total</span>
+                    <span>$55.00</span>
+                </div>
+            </div>
+
+            <h3 style="margin-bottom: 12px; font-size: 16px; color: #333;">Selecciona tu método de pago</h3>
+            
+            <div class="payment-options">
+                <div class="payment-option">
+                    <div class="payment-option-header">
+                        <i class="fas fa-credit-card"></i>
+                        <span class="payment-option-title">Pagar con tarjeta</span>
+                    </div>
+                    <p class="payment-option-subtitle">Tarjeta de crédito o débito</p>
+                </div>
+
+                <div class="payment-option primary" onclick="goToScreen(2)">
+                    <div class="payment-option-header">
+                        <i class="fas fa-qrcode"></i>
+                        <span class="payment-option-title">Pagar al recibir</span>
+                    </div>
+                    <p class="payment-option-subtitle">Transferencia o código QR</p>
+                    <p class="payment-option-subtitle" style="margin-top: 4px; color: #2D3277; font-weight: 600;">
+                        <i class="fas fa-shield-alt"></i> Sin exponer tu tarjeta
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla 2: Confirmación del método de pago -->
+        <div class="screen" id="screen2">
+            <div class="confirmation-message">
+                <i class="fas fa-check-circle"></i>
+                <p>Has seleccionado "Pago al recibir". Recibirás instrucciones para pagar con transferencia o código QR en el momento de la entrega.</p>
+            </div>
+
+            <div class="product-card">
+                <div class="product-name">Resumen de tu compra</div>
+                <div class="price-row">
+                    <span>Audífonos inalámbricos</span>
+                    <span>$50.00</span>
+                </div>
+                <div class="price-row">
+                    <span>Envío</span>
+                    <span>$5.00</span>
+                </div>
+                <div class="price-row total">
+                    <span>Total a pagar</span>
+                    <span>$55.00</span>
+                </div>
+            </div>
+
+            <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 12px; border-radius: 6px; margin-bottom: 20px;">
+                <p style="font-size: 13px; color: #856404;">
+                    <i class="fas fa-info-circle"></i> El pago se realizará cuando recibas tu producto en la puerta de tu casa.
+                </p>
+            </div>
+
+            <button class="btn btn-primary" onclick="goToScreen(3)">Confirmar compra</button>
+            <button class="btn btn-secondary" onclick="goToScreen(1)" style="margin-top: 12px;">Volver</button>
+        </div>
+
+        <!-- Pantalla 3: Instrucciones de pago -->
+        <div class="screen" id="screen3">
+            <div class="success-message" style="padding: 0 0 20px 0;">
+                <i class="fas fa-check-circle" style="font-size: 48px;"></i>
+                <h2>¡Compra confirmada!</h2>
+                <p>Pagarás al recibir tu producto</p>
+            </div>
+
+            <div class="instructions">
+                <h3 style="margin-bottom: 16px; font-size: 16px; color: #333;">¿Cómo funciona tu pago?</h3>
+                
+                <div class="instruction-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Recibe</h3>
+                        <p>Recibe tu producto en la puerta de tu casa.</p>
+                    </div>
+                </div>
+
+                <div class="instruction-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Abre</h3>
+                        <p>Abre tu app bancaria o escanea el código QR que aparecerá en la app.</p>
+                    </div>
+                </div>
+
+                <div class="instruction-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Paga</h3>
+                        <p>Paga con transferencia o código QR en el momento de la entrega. Sin datos de tarjeta, sin clonaciones.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="security-badge">
+                <i class="fas fa-lock"></i>
+                <p>No expusiste tus datos bancarios. Tu pago está seguro.</p>
+            </div>
+
+            <button class="btn btn-primary" onclick="goToScreen(4)">Continuar</button>
+        </div>
+
+        <!-- Pantalla 4: Confirmación final -->
+        <div class="screen" id="screen4">
+            <div class="success-message">
+                <i class="fas fa-check-circle"></i>
+                <h2>¡Listo!</h2>
+                <p>Te notificaremos cuando tu producto esté en camino.</p>
+            </div>
+
+            <div class="product-card" style="margin-top: 20px;">
+                <div class="product-name">Detalle de tu compra</div>
+                <div class="price-row">
+                    <span>Producto</span>
+                    <span>Audífonos inalámbricos</span>
+                </div>
+                <div class="price-row">
+                    <span>Método de pago</span>
+                    <span>Pago al recibir</span>
+                </div>
+                <div class="price-row total">
+                    <span>Total pagado</span>
+                    <span>$55.00</span>
+                </div>
+            </div>
+
+            <div style="background: #e8f5e9; border-radius: 8px; padding: 16px; margin: 20px 0; text-align: center;">
+                <i class="fas fa-bell" style="color: #4caf50; font-size: 24px; margin-bottom: 8px;"></i>
+                <p style="font-size: 14px; color: #2e7d32;">Recibirás una notificación push cuando tu pedido esté en camino.</p>
+            </div>
+
+            <button class="btn btn-primary" onclick="goToScreen(1)">Volver al inicio</button>
+        </div>
+    </div>
+
+    <script>
+        function goToScreen(screenNumber) {
+            // Ocultar todas las pantallas
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // Mostrar la pantalla seleccionada
+            document.getElementById('screen' + screenNumber).classList.add('active');
+            
+            // Scroll al inicio
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
